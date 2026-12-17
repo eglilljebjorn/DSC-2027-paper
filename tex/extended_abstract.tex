@@ -18,12 +18,17 @@
 \section{Introduction}
 Driveability is normally assessed with a human test driver controlling either a real vehicle on a test track or a simulated vehicle in a moving-base driving simulator.
 If the driver is required to control the vehicle actively, only short manoeuvres with low to medium acceleration can be evaluated in a driving simulator because of the workspace limitations.
-However, if the drive can be assess without driver input, the motion cues can be optimized offline which enables evaluation of manoeuvres with high acceleration during a longer time.
+However, if the drive can be assess without driver input, the motion cues can be optimized offline, based on perfect knowledge about the
+entire drive. As a result, the optimization can begin to change the position, velocity and pitch of the moving base before the manoeuvre,
+enabling evaluation of manoeuvres with high acceleration during a longer time.
 
 Kraft et al. \cite{KraftDriveoff} investigated whether the level of interaction with the vehicle had an effect on the evaluation of drive-off manoeuvres in a driving simulator.
 Two groups of participants controlled the accelerator and brake pedals and the steering wheel and one group did not interact with the simulator at all. The participants were asked
 to rate the sportiness, pleasantness and directness of the vehicle in relation to their expectations after each manoeuvre. No differences in sportiness and pleasantness scores between the
 groups were found. However, the group that did not interact with the vehicle rated the directness of low-jerk manoeuvres significantly higher than the groups that actively controlled the vehicle.
+
+Building on the results reported in \cite{KraftDriveoff}, we plan to explore if also the directness of a driveline can be evaluated
+if participants are made aware of when the manoeuvre should start by showing, for instance, a countdown and the current acceleration pedal position. 
 
 \section{Research questions}
 We will try to answer the following two research questions:
@@ -33,13 +38,23 @@ We will try to answer the following two research questions:
 \end{itemize}
 
 \section{Methodology}
-An optimal control problem is solved offline to create optimal motion cues for each manoeuvre. The cost function is the sum of the stage cost at each time step.
+The answer these questions, an experiment using a moving-base driving simulator will be conducted. 10-15 test persons experienced in 
+assessing driveline-related driveability of heavy trucks will participate in the study. A within-subject design will be used, and each participant
+will rate the driveability of a number of different acceleration profiles in three different conditions. In the first condition,
+the participants are driving the truck actively, in the second they will be riding passively and not knowing when the manoeuvre should start 
+(as in \cite{KraftDriveoff}), and in the third condition they will be riding passively and receiving visual cues indicating when the manoeuvre should start and the accelerator pedal position.
+In each condition, the maximum acceleration and initial jerk of the drive-off manoeuvre will be varied.
+
+For the conditions in which the participants are riding passively, optimal motion cues for each manoeuvre will be prepared offline before the
+experiment by solving an optimal control problem. 
+The state vector is \(\mathbf{x} = [x, v, \theta, \omega]\), where \(x\) is the longitudinal position of the sled, \(v\) is the velocity of the sled,
+\(\theta\) is the pitch angle of the upper platform, and \(\omega\) is the pitch angular velocity of the upper platform.
+The control vector is \(\mathbf{u} = [\ddot{x}, \dot{\omega}]\).
+The cost function is the sum of the stage cost at each time step.
 The stage cost is a weighted sum of the specific force tracking error and the pitch velocity. A small cost on the pitch velocity state was used to nudge the optimization to use the full length of the track.
 The initial sled position is a free optimization variable.
 The terminal sled position is constrained to be equal to the initial position. The terminal pitch rate, pitch acceleration, sled velocity, and sled acceleration are all required to be zero.
-The optimal control problem is subject to the system dynamics constraints and constraints on the system states and control inputs. It is convenient to choose the 
-longitudinal acceleration of the sled and the pitch acceleration of the upper platform as control inputs. 
-The state vector is \(\mathbf{x} = [x, v, \theta, \omega]\) and the control vector is \(\mathbf{u} = [\ddot{x}, \dot{\omega}]\).
+The optimal control problem is subject to the system dynamics constraints and constraints on the system states and control inputs. 
 
 \begin{equation}
     \begin{aligned}
@@ -56,14 +71,23 @@ The state vector is \(\mathbf{x} = [x, v, \theta, \omega]\) and the control vect
 \end{equation}
 
 \section{Results and discussion}
-In the bottom subplot of Figure \ref{fig:motion_cues}, the MCA can track the specific force in the vehicle perfectly in the simulator. 
-Interestingly, the optimal initial sled position is at the very end of the track. Before the drive-off starts, the MCA utilizes so called velocity buffering, which means that the sled travels backwards 
-and has a negative velocity when the drive-off starts. The negative longitudinal acceleration of the sled and the negative pitch angle cancel out and the resulting specific force is zero before the drive-off. 
-When the drive-off starts at 5 seconds, the upper platform already has a negative pitch angle corresponding to a specific force in the forward direction.
-After 5 seconds, the sled acceleration ramps up to approximately 0.91 m/s\textsuperscript{2} which stops the sled right before it reaches the start of the track.
+A preliminary test using a prerecorded manoeuvre and optimal motion cues is shown in Figure \ref{fig:motion_cues}.
+The specific force in the vehicle is tracked perfectly in the simulator.  
+Initially, the sled position is at the end of the track. Before the drive-off starts, the sled travels backwards 
+and has a negative velocity when the drive-off starts. 
+Simultanoeusly, the upper platform is rotated backward with an angular velocity below the typical detection threshold.
+The participant should not feel any acceleration before the drive-off and the longitudinal acceleration of the sled is therefore chosen so that
+it cancels out the specific force due to the negative pitch angle. 
+When the drive-off starts after 5 seconds, the upper platform already has a negative pitch angle corresponding to a specific force in the forward direction.
+After 5 seconds, the sled acceleration ramps up to a positive acceleration with a jerk that matches that of the input acceleration.
+Consequently, the sled stops right before it reaches the start of the track and then begins to move forward.
+
+The test persons reported that they did not feel any incongruence between the visual cues and the motion cues and that the ride was
+pleasant and realistic. However, they reported feeling some vibrations in the cabin from the motion system as it was preparing for the next
+acceleration/deceleration.
 \begin{figure}[h]
     \centering
-    \includegraphics[width=0.8\textwidth]{"motion_cues.pdf"}
+    \includegraphics[width=0.8\textwidth]{"OptimalCues"}
     \caption{Optimal motion cues}
     \label{fig:motion_cues}
 \end{figure}
