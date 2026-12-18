@@ -9,52 +9,58 @@
 \usepackage{caption}
 \usepackage{subcaption}
 
-\title{Driveability assessment using optimal motion cues and prerecorded manoeuvres}
+\title{Enabling passive driveability assessment using visual cues and offline optimization of motion cues}
 \date{\vspace{-5ex}}
 
 \begin{document}
 
 \maketitle
 \section{Introduction}
-Driveability is normally assessed with a human test driver controlling either a real vehicle on a test track or a simulated vehicle in a moving-base driving simulator.
-If the driver is required to control the vehicle actively, only short manoeuvres with low to medium acceleration can be evaluated in a driving simulator because of the workspace limitations.
-However, if the drive can be assess without driver input, the motion cues can be optimized offline, based on perfect knowledge about the
-entire drive. As a result, the optimization can begin to change the position, velocity and pitch of the moving base before the manoeuvre,
-enabling evaluation of manoeuvres with high acceleration during a longer time.
+Driveline-related driveability is normally assessed with a human test driver controlling either a real vehicle on a test track or a simulated vehicle in a moving-base driving simulator.
+In a driving simulator, only short manoeuvres with relatively low accelerations can be evaluated due to the limited workspace of the moving base.
+However, if participants are not required to drive actively, the motion cues can be optimized offline based on perfect knowledge about the entire drive, potentially enabling assessment of high-acceleration manoeuvres. 
+
+In recent years, it has been demonstrated that motion-cueing algorithms (MCAs) based on model-predictive control can utilize the workspace more efficiently and yield better cues than the
+classical filter-based MCAs \cite{jacumet}. However, because driver inputs are hard to predict, motion cues obtained using MPC-based MCAs are still inferior to those obtained through offline optimization. 
+It is therefore relevant to investigate whether driveline-related driveability can be assessed in some scenarios without driver input.
 
 Kraft et al. \cite{KraftDriveoff} investigated whether the level of interaction with the vehicle had an effect on the evaluation of drive-off manoeuvres in a driving simulator.
-Two groups of participants controlled the accelerator and brake pedals and the steering wheel and one group did not interact with the simulator at all. The participants were asked
-to rate the sportiness, pleasantness and directness of the vehicle in relation to their expectations after each manoeuvre. No differences in sportiness and pleasantness scores between the
-groups were found. However, the group that did not interact with the vehicle rated the directness of low-jerk manoeuvres significantly higher than the groups that actively controlled the vehicle.
+Two groups of participants actively controlled the vehicle and one group did not interact with the simulator at all. The participants were asked
+to rate the sportiness, pleasantness and directness of the vehicle after each manoeuvre. No statistically significant differences in sportiness and pleasantness scores between the
+groups were found. However, passive participants gave significantly higher directness ratings than active participants for some of the lower-jerk manoeuvres.
 
-Building on the results reported in \cite{KraftDriveoff}, we plan to explore if also the directness of a driveline can be evaluated
-if participants are made aware of when the manoeuvre should start by showing, for instance, a countdown and the current acceleration pedal position. 
+We hypothesize that these differences can partly be attributed to the absence of a temporal reference for the expected vehicle response.
+We propose to extend the work of Kraft et al. by investigating whether the absence of active driver inputs can be compensated for by presenting visual cues to participants indicating when the
+manoeuvre is expected to start.
 
 \section{Research questions}
-We will try to answer the following two research questions:
+This study addresses the following two research questions:
 \begin{itemize}
     \item Will participants notice that the simulator is moving to prepare for an upcoming drive-off?
-    \item Is it possible to correctly assess the directness of drive-off manoeuvres when participants are not driving actively if a countdown is displayed on the screen before the prerecorded drive-off?
+    \item To what extent do visual cues enable participants riding passively to assess driveline directness consistently with assessments obtained during active driving?
 \end{itemize}
 
 \section{Methodology}
-The answer these questions, an experiment using a moving-base driving simulator will be conducted. 10-15 test persons experienced in 
-assessing driveline-related driveability of heavy trucks will participate in the study. A within-subject design will be used, and each participant
-will rate the driveability of a number of different acceleration profiles in three different conditions. In the first condition,
-the participants are driving the truck actively, in the second they will be riding passively and not knowing when the manoeuvre should start 
-(as in \cite{KraftDriveoff}), and in the third condition they will be riding passively and receiving visual cues indicating when the manoeuvre should start and the accelerator pedal position.
-In each condition, the maximum acceleration and initial jerk of the drive-off manoeuvre will be varied.
+To answer these questions, a simulator study with 10-15 participants with experience in driveability assessment will be conducted. Drive-off manoeuvres with different jerk and maximum acceleration levels will be
+assessed in three experimental conditions, using a within-subjects design.
+
+In the first condition, the participants are driving the truck actively and a filter-based MCA will be used. In the second condition, they will be riding passively and the
+motion cues will be optimized offline. The third condition differs from the second only in that participants will also receive visual cues corresponding to the accelerator pedal input.
+
+To ensure that the quality of the motion cues is not significantly worse in the condition with active driving, only relatively low accelerations can be assessed for a limited duration.
+This is intended to separate the effect of the level of driver interaction from the effect of the motion cueing quality.
+
+A mixed-effects model will be used to analyse the effects of the experimental conditions, initial jerk and maximum acceleration on driveability ratings, including interaction effects.
+Additionally, an equivalence analysis comparing the first and third conditions will be performed to show that the difference in ratings between these conditions is sufficiently small.
 
 For the conditions in which the participants are riding passively, optimal motion cues for each manoeuvre will be prepared offline before the
 experiment by solving an optimal control problem. 
 The state vector is \(\mathbf{x} = [x, v, \theta, \omega]\), where \(x\) is the longitudinal position of the sled, \(v\) is the velocity of the sled,
 \(\theta\) is the pitch angle of the upper platform, and \(\omega\) is the pitch angular velocity of the upper platform.
 The control vector is \(\mathbf{u} = [\ddot{x}, \dot{\omega}]\).
-The cost function is the sum of the stage cost at each time step.
-The stage cost is a weighted sum of the specific force tracking error and the pitch velocity. A small cost on the pitch velocity state was used to nudge the optimization to use the full length of the track.
-The initial sled position is a free optimization variable.
-The terminal sled position is constrained to be equal to the initial position. The terminal pitch rate, pitch acceleration, sled velocity, and sled acceleration are all required to be zero.
-The optimal control problem is subject to the system dynamics constraints and constraints on the system states and control inputs. 
+The cost function penalizes specific force tracking error and there is also a small cost on the pitch velocity to nudge the optimization to use the full length of the track.
+The initial sled position is a free optimization variable. The terminal pitch angle, pitch angular velocity and sled velocity are required to be zero.
+The optimization is subject to the system dynamics constraints and constraints on the system states and control inputs. 
 
 \begin{equation}
     \begin{aligned}
@@ -70,29 +76,33 @@ The optimal control problem is subject to the system dynamics constraints and co
     \label{eq:ocp}
 \end{equation}
 
-\section{Results and discussion}
-A preliminary test using a prerecorded manoeuvre and optimal motion cues is shown in Figure \ref{fig:motion_cues}.
-The specific force in the vehicle is tracked perfectly in the simulator.  
-Initially, the sled position is at the end of the track. Before the drive-off starts, the sled travels backwards 
-and has a negative velocity when the drive-off starts. 
-Simultanoeusly, the upper platform is rotated backward with an angular velocity below the typical detection threshold.
-The participant should not feel any acceleration before the drive-off and the longitudinal acceleration of the sled is therefore chosen so that
-it cancels out the specific force due to the negative pitch angle. 
-When the drive-off starts after 5 seconds, the upper platform already has a negative pitch angle corresponding to a specific force in the forward direction.
-After 5 seconds, the sled acceleration ramps up to a positive acceleration with a jerk that matches that of the input acceleration.
-Consequently, the sled stops right before it reaches the start of the track and then begins to move forward.
+An example of optimal motion cues is shown in Figure \ref{fig:motion_cues}. The specific force perceived in the simulator closely follows the specific force in the vehicle.  
+The sled starts at the end of the track and travels backwards before the manoeuvre.
+Simultaneously, the upper platform is rotated backwards with an angular velocity below the typical detection threshold of 3.0 \textdegree/s \cite{groen}.
+The sled acceleration and specific force due to tilt cancel out so that the specific force perceived by the driver is zero before the manoeuvre.
 
-The test persons reported that they did not feel any incongruence between the visual cues and the motion cues and that the ride was
-pleasant and realistic. However, they reported feeling some vibrations in the cabin from the motion system as it was preparing for the next
-acceleration/deceleration.
-\begin{figure}[h]
+\begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\textwidth]{"OptimalCues"}
-    \caption{Optimal motion cues}
+    \includegraphics[width=0.8\textwidth]{"motion_cues"}
+    \caption{Optimal motion cues created offline using optimal control based on perfect knowledge of the manoeuvre.}
     \label{fig:motion_cues}
 \end{figure}
 
+\section{Results and discussion}
+Figure \ref{fig:motion_cues_sim3} shows optimal motion cues presented to drivers in an informal preliminary test in the driving simulator.
+The participants reported that they did not feel any incongruence between visual and motion cues. However, they reported feeling some vibrations in the cabin from the motion system as it was preparing for the next
+acceleration/deceleration.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{"OptimalCues"}
+    \caption{Optimal motion cues used in a preliminary simulator test.}
+    \label{fig:motion_cues_sim3}
+\end{figure}
+
 \section{Conclusions/implications}
+If passive assessments of driveline-related driveability are found to be consistent with assessments obtained during active driving, offline optimization of motion cues can be utilized.
+The challenges associated with creating accurate longitudinal motion cues during active driving can thus be circumvented. 
+This could facilitate the use of driving simulators in virtual driveline development and potentially reduce the need for physical vehicle testing.
 
 \bibliographystyle{ieeetr}
 \bibliography{references}
