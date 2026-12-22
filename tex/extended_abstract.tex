@@ -17,11 +17,13 @@
 \maketitle
 \section{Introduction}
 Driveline-related driveability is normally assessed with a human test driver controlling either a real vehicle on a test track or a simulated vehicle in a moving-base driving simulator.
-In a driving simulator, only short manoeuvres with relatively low accelerations can be evaluated due to the limited workspace of the moving base.
+More accurate reproduction of longitudinal specific force in the simulator may improve the validity of driveability assessments. 
+Scaling may alter subjective ratings and reduce the ability to discriminate between vehicle responses. However, reproducing high or sustained accelerations without scaling or introducing 
+perceptible false motion cues is challenging due to the limited workspace of the moving base.
 However, if participants are not required to drive actively, the motion cues can be optimized offline based on perfect knowledge about the entire drive, potentially enabling assessment of high-acceleration manoeuvres. 
 
 In recent years, it has been demonstrated that motion-cueing algorithms (MCAs) based on model-predictive control can utilize the workspace more efficiently and yield better cues than the
-classical filter-based MCAs \cite{jacumet}. However, because driver inputs are hard to predict, motion cues obtained using MPC-based MCAs are still inferior to those obtained through offline optimization. 
+classical filter-based MCAs \cite{jacumet}. However, uncertainties in future driver inputs limit the achievable performance of MPC-based MCAs compared with offline optimization. 
 It is therefore relevant to investigate whether driveline-related driveability can be assessed in some scenarios without driver input.
 
 Kraft et al. \cite{KraftDriveoff} investigated whether the level of interaction with the vehicle had an effect on the evaluation of drive-off manoeuvres in a driving simulator.
@@ -34,27 +36,24 @@ We propose to extend the work of Kraft et al. by investigating whether the absen
 manoeuvre is expected to start.
 
 \section{Research questions}
-This study addresses the following two research questions:
+This study addresses the following three research questions:
 \begin{itemize}
+    \item To what extent can visual cues indicating accelerator pedal position improve agreement between passive and active assessments of driveline directness?
+    \item Will a filter-based MCA and an MCA using offline optimization yield different driveability ratings?
     \item Will participants notice that the simulator is moving to prepare for an upcoming drive-off?
-    \item To what extent do visual cues enable participants riding passively to assess driveline directness consistently with assessments obtained during active driving?
 \end{itemize}
 
 \section{Methodology}
 To answer these questions, a simulator study with 10-15 participants with experience in driveability assessment will be conducted. Drive-off manoeuvres with different jerk and maximum acceleration levels will be
-assessed in three experimental conditions, using a within-subjects design.
+assessed in four experimental conditions, using a within-subjects design.
 
-In the first condition, the participants are driving the truck actively and a filter-based MCA will be used. In the second condition, they will be riding passively and the
-motion cues will be optimized offline. The third condition differs from the second only in that participants will also receive visual cues corresponding to the accelerator pedal input.
-
-To ensure that the quality of the motion cues is not significantly worse in the condition with active driving, only relatively low accelerations can be assessed for a limited duration.
-This is intended to separate the effect of the level of driver interaction from the effect of the motion cueing quality.
+A filter-based MCA will be used in the first three conditions. In the first condition, the participants will actively drive the truck. In the second and third conditions, 
+they will ride passively, with visual cues indicating accelerator pedal input provided only in the third condition. The fourth condition will be identical to the third except that
+the motion cues will be optimized offline.
 
 A mixed-effects model will be used to analyse the effects of the experimental conditions, initial jerk and maximum acceleration on driveability ratings, including interaction effects.
-Additionally, an equivalence analysis comparing the first and third conditions will be performed to show that the difference in ratings between these conditions is sufficiently small.
 
-For the conditions in which the participants are riding passively, optimal motion cues for each manoeuvre will be prepared offline before the
-experiment by solving an optimal control problem. 
+For the fourth condition, optimal motion cues for each manoeuvre will be prepared offline before the experiment by solving an optimal control problem. 
 The state vector is \(\mathbf{x} = [x, v, \theta, \omega]\), where \(x\) is the longitudinal position of the sled, \(v\) is the velocity of the sled,
 \(\theta\) is the pitch angle of the upper platform, and \(\omega\) is the pitch angular velocity of the upper platform.
 The control vector is \(\mathbf{u} = [\ddot{x}, \dot{\omega}]\).
@@ -88,7 +87,7 @@ The sled acceleration and specific force due to tilt cancel out so that the spec
     \label{fig:motion_cues}
 \end{figure}
 
-\section{Results and discussion}
+\section{Preliminary results and discussion}
 Figure \ref{fig:motion_cues_sim3} shows optimal motion cues presented to drivers in an informal preliminary test in the driving simulator.
 The participants reported that they did not feel any incongruence between visual and motion cues. However, they reported feeling some vibrations in the cabin from the motion system as it was preparing for the next
 acceleration/deceleration.
@@ -100,9 +99,8 @@ acceleration/deceleration.
 \end{figure}
 
 \section{Conclusions/implications}
-If passive assessments of driveline-related driveability are found to be consistent with assessments obtained during active driving, offline optimization of motion cues can be utilized.
-The challenges associated with creating accurate longitudinal motion cues during active driving can thus be circumvented. 
-This could facilitate the use of driving simulators in virtual driveline development and potentially reduce the need for physical vehicle testing.
+If passive assessments of driveline-related driveability are found to be consistent with assessments obtained during active driving, offline optimization of motion cues could enable accurate reproduction
+of longitudinal specific force for a wider range of manoeuvres. This could facilitate the use of driving simulators in virtual driveline development and potentially reduce the need for physical vehicle testing.
 
 \bibliographystyle{ieeetr}
 \bibliography{references}
